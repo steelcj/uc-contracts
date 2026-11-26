@@ -146,7 +146,7 @@ An entry is added whenever a new real value appears: a node is admitted, a batch
 <a id="ref-rfc3849"></a>Huston, G., Lord, A., & Smith, P. (2004). *IPv6 address prefix reserved for documentation* (RFC 3849). Internet Engineering Task Force. https://www.rfc-editor.org/rfc/rfc3849
 [Return to citation](#cite-rfc3849)
 
-<a id="ref-steel-strategy"></a>Steel, C. (2026). *Documents and secrets: A rough strategy* (Version 0.1.1) [Provisional].
+<a id="ref-steel-strategy"></a>Steel, C. (2026). *Documents and secrets: A rough strategy* (Version 0.1.2) [Provisional].
 [Return to citation](#cite-steel-strategy)
 
 ## Changelog
