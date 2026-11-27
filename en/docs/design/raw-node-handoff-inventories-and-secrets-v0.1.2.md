@@ -92,7 +92,8 @@ client_domain: example.org
 node_label: dev
 platform: incus
 initial_username: initial
-ssh_public_key: "ssh-ed25519 AAAAC3Nza... example-org-raw-initial-id_ed25519"
+ssh_public_key: ssh-ed25519 AAAAC3Nza...
+  example-org-raw-initial-id_ed25519
 ssh_port: 22
 ssh_sources:
   - 198.51.100.10/32          # bootstrap only: the controller's address
@@ -106,7 +107,8 @@ node_label: prod
 platform: ssh
 node_address: 203.0.113.40
 initial_username: initial
-ssh_public_key: "ssh-ed25519 AAAAC3Nza... example-org-raw-initial-id_ed25519"
+ssh_public_key: ssh-ed25519 AAAAC3Nza...
+  example-org-raw-initial-id_ed25519
 ssh_port: 22
 ssh_sources:
   - 198.51.100.10/32
@@ -114,6 +116,8 @@ raw_node_batch: raw-1970-01-01-02
 ```
 
 `~/.secrets/uc-raw/defaults.yml` becomes `intake/defaults.yml` the same way, keeping the client domain, initial user, key, port and sources, and dropping the default hashes.
+
+The key line is folded before its comment, as `scripts/new-node` writes it. Whole, with the client's comment, it is about 130 characters, past the client inventory's yamllint limit of 120, and YAML reads the two lines as one value joined by a space.
 
 | Field | Change |
 | --- | --- |
@@ -423,6 +427,6 @@ The operator logs in at the start of a session and gets a short-lived token for 
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.1.2 | 2026-11-27 | uc-node's lookups are shown inline in the users list rather than as `root_password_hash` and `initial_password_hash` variables, with the reason: an extra variable overrides a group variable, so an old node definition holding a hash would replace the batch's unseen. Found in uc-node's handoff phase one. Admission names the admitted host by its fully qualified domain name, as the candidate does, and checks the confirmation's hostname against its first label; promotion, demotion, `check_inventory.py` and the known hosts entries, keyed by the name through `HostKeyAlias`, keep the name. Decided by Christopher after phase two's admission named `dev.example.org` as `dev` |
+| 0.1.2 | 2026-11-27 | uc-node's lookups are shown inline in the users list rather than as `root_password_hash` and `initial_password_hash` variables, with the reason: an extra variable overrides a group variable, so an old node definition holding a hash would replace the batch's unseen. Found in uc-node's handoff phase one. Admission names the admitted host by its fully qualified domain name, as the candidate does, and checks the confirmation's hostname against its first label; promotion, demotion, `check_inventory.py` and the known hosts entries, keyed by the name through `HostKeyAlias`, keep the name. Decided by Christopher after phase two's admission named `dev.example.org` as `dev`. The intake examples fold the key line before its comment, as `scripts/new-node` writes it, to fit the client inventory's line limit |
 | 0.1.1 | 2026-11-27 | Examples follow the safe values register, safe values and substitutions 0.1.2: batch names `raw-1970-01-01-01` and `-02` in place of `raw-EXAMPLE-01` and `-02`, the key comment `example-org-raw-initial-id_ed25519` in place of `gradus-raw-initial`, and the candidate's fingerprint `SHA256:EXAMPLEexampleEXAMPLEexampleEXAMPLEexample0` in place of a shortened one, which admission would refuse for its length. No change to the design |
 | 0.1.0 | 2026-11-26 | First version: the client repository with `intake/`, `candidates/` and `secrets.yml` added for uc-node, one writer per path; node definitions without hashes; the candidate file and its trust argument; the batch file split into `fleet/` and `build/`; the OpenBao layout and policies; two instances split by environment; the migration order and open decisions |
