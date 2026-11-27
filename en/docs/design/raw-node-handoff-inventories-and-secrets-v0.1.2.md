@@ -182,6 +182,7 @@ Admission trusts a host key only when its fingerprint arrives by a channel other
 - `05_admit.yml` reads the candidates for one batch from `candidates/`, instead of from a file passed with `-e @`. The console path stays, for nodes that uc-node did not build, such as uc-ventoy installs.
 - Admission refuses a candidate whose `node_label` does not belong to the environment of the run, such as a `prod` candidate admitted with `onboard/dev`.
 - Admission never changes `candidates/`. A rebuild overwrites the node's candidate. A candidate whose node is already admitted is reported as known, by the identity match admission already makes.
+- Admission names the admitted host by its fully qualified domain name, the candidate's top-level key, such as `dev.example.org`, never by its hostname alone. The confirmation stays keyed by the hostname, `dev`, as the raw node contract has it, so admission checks that the hostname is the first label of the name it admits. Two domains in one client inventory, such as `dev.example.org` and `dev.example.net`, then cannot collide, and the node keeps one name from `intake/` to `normalized/`.
 
 ## uc-controller fleet inventory
 
@@ -194,13 +195,16 @@ ansible_become_password: "{{ lookup('uc_secret', 'batches/' ~ raw_node_batch, ke
 
 ```yaml
 # uc-inventory/raw/admitted.yml
-# Written by 05_admit.yml. The keys are illustrative: admission's own win.
+# Written by 05_admit.yml. The host is named by its fully qualified domain
+# name. The other keys are illustrative: admission's own win.
 admitted:
   hosts:
     dev.example.org:
       ansible_host: 203.0.113.21
       raw_node_batch: raw-1970-01-01-01
 ```
+
+Promotion and demotion carry that name from `raw/admitted.yml` into `onboard/` and `normalized/` unchanged, and `check_inventory.py` refuses an admitted host whose name is not a fully qualified domain name. Known hosts entries are keyed by address, so the name does not change them.
 
 Firewall values stay on their stage, one variable per stage, so a run that combines stages cannot clobber one with another. `10-base` replaces uc-node's bootstrap rule at onboarding.
 
@@ -419,6 +423,6 @@ The operator logs in at the start of a session and gets a short-lived token for 
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.1.2 | 2026-11-27 | uc-node's lookups are shown inline in the users list rather than as `root_password_hash` and `initial_password_hash` variables, with the reason: an extra variable overrides a group variable, so an old node definition holding a hash would replace the batch's unseen. Found in uc-node's handoff phase one |
+| 0.1.2 | 2026-11-27 | uc-node's lookups are shown inline in the users list rather than as `root_password_hash` and `initial_password_hash` variables, with the reason: an extra variable overrides a group variable, so an old node definition holding a hash would replace the batch's unseen. Found in uc-node's handoff phase one. Admission names the admitted host by its fully qualified domain name, as the candidate does, and checks the confirmation's hostname against its first label; promotion, demotion and `check_inventory.py` keep the name. Decided by Christopher after phase two's admission named `dev.example.org` as `dev` |
 | 0.1.1 | 2026-11-27 | Examples follow the safe values register, safe values and substitutions 0.1.2: batch names `raw-1970-01-01-01` and `-02` in place of `raw-EXAMPLE-01` and `-02`, the key comment `example-org-raw-initial-id_ed25519` in place of `gradus-raw-initial`, and the candidate's fingerprint `SHA256:EXAMPLEexampleEXAMPLEexampleEXAMPLEexample0` in place of a shortened one, which admission would refuse for its length. No change to the design |
 | 0.1.0 | 2026-11-26 | First version: the client repository with `intake/`, `candidates/` and `secrets.yml` added for uc-node, one writer per path; node definitions without hashes; the candidate file and its trust argument; the batch file split into `fleet/` and `build/`; the OpenBao layout and policies; two instances split by environment; the migration order and open decisions |
