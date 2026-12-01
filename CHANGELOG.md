@@ -8,6 +8,8 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 ### Added missing uc-repo contents
 
 * enabled standard versioning via scripts/cut... and scripts/publish...
